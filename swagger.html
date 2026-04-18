@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PokeAPI Docs</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css"/>
+  <style>
+    body { margin: 0; background: #1a1a2e; }
+    .swagger-ui .topbar { background: #e63946; }
+    .swagger-ui .topbar .download-url-wrapper { display: none; }
+  </style>
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.min.js"></script>
+<script>
+const spec = {
+  openapi: "3.0.3",
+  info: {
+    title: "PokeAPI Personalizada",
+    version: "1.0.0",
+    description: "API REST de Pokémon construida con Node.js puro y SQLite. Contiene 10 pokémones con nombre, altura, peso, imágenes (frontal, posterior, shiny) y tipos.",
+    contact: {
+      name: "Soporte",
+      email: "soporte@mipokeapi.com"
+    }
+  },
+  servers: [
+    { url: "http://localhost:3000", description: "Servidor local" },
+    { url: "https://tu-app.railway.app", description: "Servidor en producción (Railway)" }
+  ],
+  tags: [
+    { name: "Pokémon", description: "Operaciones sobre pokémones" },
+    { name: "General", description: "Estado y bienvenida" }
+  ],
+  paths: {
+    "/": {
+      get: {
+        tags: ["General"],
+        summary: "Bienvenida y listado de endpoints",
+        description: "Retorna información general de la API y los endpoints disponibles.",
+        operationId: "getRoot",
+        responses: {
+          "200": {
+            description: "Información general de la API",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Welcome" },
+                example: {
+                  message: "Bienvenido a la PokeAPI personalizada 🎮",
+                  version: "1.0.0",
+                  endpoints: {
+                    todos_los_pokemon: "GET /pokemon",
+                    pokemon_por_nombre: "GET /pokemon/:nombre",
+                    documentacion_swagger: "GET /docs"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pokemon": {
+      get: {
+        tags: ["Pokémon"],
+        summary: "Listar todos los pokémones",
+        description: "Retorna la lista completa de los 10 pokémones almacenados en la base de datos.",
+        operationId: "getAllPokemon",
+        responses: {
+          "200": {
+            description: "Lista de pokémones obtenida correctamente",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/PokemonList" },
+                example: {
+                  total: 10,
+                  pokemon: [
+                    {
+                      id: 1,
+                      nombre: "bulbasaur",
+                      altura: 0.7,
+                      peso: 6.9,
+                      imagen_frontal: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
+                      imagen_posterior: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/1.png",
+                      imagen_shiny: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/1.png",
+                      tipos: ["planta", "veneno"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pokemon/{nombre}": {
+      get: {
+        tags: ["Pokémon"],
+        summary: "Buscar pokémon por nombre",
+        description: "Retorna los datos completos de un pokémon específico. La búsqueda es insensible a mayúsculas/minúsculas.",
+        operationId: "getPokemonByName",
+        parameters: [
+          {
+            name: "nombre",
+            in: "path",
+            required: true,
+            description: "Nombre del pokémon (ej: pikachu, Ditto, BULBASAUR)",
+            schema: {
+              type: "string",
+              example: "pikachu"
+            }
+          }
+        ],
+        responses: {
+          "200": {
+            description: "Pokémon encontrado",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Pokemon" },
+                example: {
+                  id: 4,
+                  nombre: "pikachu",
+                  altura: 0.4,
+                  peso: 6.0,
+                  imagen_frontal: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+                  imagen_posterior: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png",
+                  imagen_shiny: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/25.png",
+                  tipos: ["eléctrico"]
+                }
+              }
+            }
+          },
+          "404": {
+            description: "Pokémon no encontrado",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Error" },
+                example: { error: "Pokémon \"mew\" no encontrado" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  components: {
+    schemas: {
+      Pokemon: {
+        type: "object",
+        properties: {
+          id:               { type: "integer",       example: 1,         description: "ID interno" },
+          nombre:           { type: "string",        example: "pikachu", description: "Nombre del pokémon" },
+          altura:           { type: "number",        example: 0.4,       description: "Altura en metros" },
+          peso:             { type: "number",        example: 6.0,       description: "Peso en kilogramos" },
+          imagen_frontal:   { type: "string", format: "uri", example: "https://raw.githubusercontent.com/...", description: "URL imagen frontal" },
+          imagen_posterior: { type: "string", format: "uri", example: "https://raw.githubusercontent.com/...", description: "URL imagen posterior" },
+          imagen_shiny:     { type: "string", format: "uri", example: "https://raw.githubusercontent.com/...", description: "URL imagen shiny" },
+          tipos:            { type: "array", items: { type: "string" }, example: ["fuego"], description: "Lista de tipos del pokémon" }
+        }
+      },
+      PokemonList: {
+        type: "object",
+        properties: {
+          total:   { type: "integer", example: 10 },
+          pokemon: { type: "array", items: { $ref: "#/components/schemas/Pokemon" } }
+        }
+      },
+      Welcome: {
+        type: "object",
+        properties: {
+          message:   { type: "string" },
+          version:   { type: "string" },
+          endpoints: { type: "object" }
+        }
+      },
+      Error: {
+        type: "object",
+        properties: {
+          error: { type: "string", example: "Pokémon no encontrado" }
+        }
+      }
+    }
+  }
+};
+
+SwaggerUIBundle({
+  spec,
+  dom_id: '#swagger-ui',
+  presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+  layout: 'BaseLayout',
+  deepLinking: true,
+  tryItOutEnabled: true
+});
+</script>
+</body>
+</html>
